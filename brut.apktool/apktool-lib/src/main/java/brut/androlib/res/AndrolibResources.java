@@ -317,6 +317,55 @@ final public class AndrolibResources {
         return Integer.toString(target);
     }
 
+    private void addCommonAaptFlags(List<String> cmd, File[] include) {
+        if (mSharedLibrary) {
+            cmd.add("--shared-lib");
+        }
+        if (mMinSdkVersion != null) {
+            cmd.add("--min-sdk-version");
+            cmd.add(mMinSdkVersion);
+        }
+        if (mTargetSdkVersion != null) {
+            cmd.add("--target-sdk-version");
+            cmd.add(checkTargetSdkVersionBounds());
+        }
+        if (mPackageRenamed != null) {
+            cmd.add("--rename-manifest-package");
+            cmd.add(mPackageRenamed);
+        }
+        if (mVersionCode != null) {
+            cmd.add("--version-code");
+            cmd.add(mVersionCode);
+        }
+        if (mVersionName != null) {
+            cmd.add("--version-name");
+            cmd.add(mVersionName);
+        }
+        cmd.add("--no-version-vectors");
+        if (apkOptions.isFramework) {
+            cmd.add("-x");
+        }
+        if (apkOptions.doNotCompress != null) {
+            for (String file : apkOptions.doNotCompress) {
+                cmd.add("-0");
+                cmd.add(file);
+            }
+        }
+        if (!apkOptions.resourcesAreCompressed) {
+            cmd.add("-0");
+            cmd.add("arsc");
+        }
+        if (include != null) {
+            for (File file : include) {
+                cmd.add("-I");
+                cmd.add(file.getPath());
+            }
+        }
+        if (apkOptions.verbose) {
+            cmd.add("-v");
+        }
+    }
+
     private void aapt2Package(File apkFile, File manifest, File resDir, File rawDir, File assetDir, File[] include,
                               List<String> cmd)
             throws AndrolibException {
@@ -379,69 +428,20 @@ final public class AndrolibResources {
             cmd.add(mPackageId);
         }
 
-        if (mSharedLibrary) {
-            cmd.add("--shared-lib");
-        }
-
-        if (mMinSdkVersion != null) {
-            cmd.add("--min-sdk-version");
-            cmd.add(mMinSdkVersion);
-        }
-
-        if (mTargetSdkVersion != null) {
-            cmd.add("--target-sdk-version");
-            cmd.add(checkTargetSdkVersionBounds());
-        }
+        addCommonAaptFlags(cmd, include);
 
         if (mPackageRenamed != null) {
-            cmd.add("--rename-manifest-package");
-            cmd.add(mPackageRenamed);
-
             cmd.add("--rename-instrumentation-target-package");
             cmd.add(mPackageRenamed);
         }
 
-        if (mVersionCode != null) {
-            cmd.add("--version-code");
-            cmd.add(mVersionCode);
-        }
-
-        if (mVersionName != null) {
-            cmd.add("--version-name");
-            cmd.add(mVersionName);
-        }
-
         // Disable automatic changes
         cmd.add("--no-auto-version");
-        cmd.add("--no-version-vectors");
         cmd.add("--no-version-transitions");
         cmd.add("--no-resource-deduping");
 
         if (mSparseResources) {
             cmd.add("--enable-sparse-encoding");
-        }
-
-        if (apkOptions.isFramework) {
-            cmd.add("-x");
-        }
-
-        if (apkOptions.doNotCompress != null) {
-            for (String file : apkOptions.doNotCompress) {
-                cmd.add("-0");
-                cmd.add(file);
-            }
-        }
-
-        if (!apkOptions.resourcesAreCompressed) {
-            cmd.add("-0");
-            cmd.add("arsc");
-        }
-
-        if (include != null) {
-            for (File file : include) {
-                cmd.add("-I");
-                cmd.add(file.getPath());
-            }
         }
 
         cmd.add("--manifest");
@@ -455,10 +455,6 @@ final public class AndrolibResources {
         if (rawDir != null) {
             cmd.add("-R");
             cmd.add(rawDir.getAbsolutePath());
-        }
-
-        if (apkOptions.verbose) {
-            cmd.add("-v");
         }
 
         if (resourcesZip != null) {
@@ -480,9 +476,6 @@ final public class AndrolibResources {
 
         cmd.add("p");
 
-        if (apkOptions.verbose) { // output aapt verbose
-            cmd.add("-v");
-        }
         if (apkOptions.updateFiles) {
             cmd.add("-u");
         }
@@ -498,20 +491,9 @@ final public class AndrolibResources {
             cmd.add("--forced-package-id");
             cmd.add(mPackageId);
         }
-        if (mSharedLibrary) {
-            cmd.add("--shared-lib");
-        }
-        if (mMinSdkVersion != null) {
-            cmd.add("--min-sdk-version");
-            cmd.add(mMinSdkVersion);
-        }
-        if (mTargetSdkVersion != null) {
-            cmd.add("--target-sdk-version");
 
-            // Ensure that targetSdkVersion is between minSdkVersion/maxSdkVersion if
-            // they are specified.
-            cmd.add(checkTargetSdkVersionBounds());
-        }
+        addCommonAaptFlags(cmd, include);
+
         if (mMaxSdkVersion != null) {
             cmd.add("--max-sdk-version");
             cmd.add(mMaxSdkVersion);
@@ -521,43 +503,10 @@ final public class AndrolibResources {
             cmd.add("--max-res-version");
             cmd.add(mMaxSdkVersion);
         }
-        if (mPackageRenamed != null) {
-            cmd.add("--rename-manifest-package");
-            cmd.add(mPackageRenamed);
-        }
-        if (mVersionCode != null) {
-            cmd.add("--version-code");
-            cmd.add(mVersionCode);
-        }
-        if (mVersionName != null) {
-            cmd.add("--version-name");
-            cmd.add(mVersionName);
-        }
-        cmd.add("--no-version-vectors");
+
         cmd.add("-F");
         cmd.add(apkFile.getAbsolutePath());
 
-        if (apkOptions.isFramework) {
-            cmd.add("-x");
-        }
-
-        if (apkOptions.doNotCompress != null) {
-            for (String file : apkOptions.doNotCompress) {
-                cmd.add("-0");
-                cmd.add(file);
-            }
-        }
-        if (!apkOptions.resourcesAreCompressed) {
-            cmd.add("-0");
-            cmd.add("arsc");
-        }
-
-        if (include != null) {
-            for (File file : include) {
-                cmd.add("-I");
-                cmd.add(file.getPath());
-            }
-        }
         if (resDir != null) {
             cmd.add("-S");
             cmd.add(resDir.getAbsolutePath());
