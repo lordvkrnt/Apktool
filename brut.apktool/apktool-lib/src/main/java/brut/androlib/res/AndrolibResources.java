@@ -751,7 +751,9 @@ final public class AndrolibResources {
             } finally {
                 try {
                     bfi.close();
-                } catch (IOException ignored) {}
+                } catch (IOException ex) {
+                    LOGGER.warning("Failed to close resources.arsc stream: " + ex.getMessage());
+                }
             }
         } catch (DirectoryException ex) {
             throw new AndrolibException("Could not load resources.arsc from file: " + apkFile, ex);

@@ -19,6 +19,7 @@ package brut.androlib.res.decoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.logging.Logger;
 
 import brut.androlib.err.AXmlDecodingException;
 import brut.androlib.err.RawXmlEncounteredException;
@@ -64,14 +65,18 @@ public class XmlPullStreamDecoder implements ResStreamDecoder {
                         if ("manifest".equalsIgnoreCase(pp.getName())) {
                             try {
                                 hidePackageInfo = parseManifest(pp);
-                            } catch (AndrolibException ignored) {}
+                            } catch (AndrolibException ex) {
+                                LOGGER.warning("Could not parse manifest tag: " + ex.getMessage());
+                            }
                         } else if ("uses-sdk".equalsIgnoreCase(pp.getName())) {
                             try {
                                 hideSdkInfo = parseAttr(pp);
                                 if (hideSdkInfo) {
                                     return;
                                 }
-                            } catch (AndrolibException ignored) {}
+                            } catch (AndrolibException ex) {
+                                LOGGER.warning("Could not parse uses-sdk tag: " + ex.getMessage());
+                            }
                         }
                     } else if (hideSdkInfo && type == XmlPullParser.END_TAG
                             && "uses-sdk".equalsIgnoreCase(pp.getName())) {
@@ -156,4 +161,6 @@ public class XmlPullStreamDecoder implements ResStreamDecoder {
 
     private final XmlPullParser mParser;
     private final ExtXmlSerializer mSerial;
+
+    private static final Logger LOGGER = Logger.getLogger(XmlPullStreamDecoder.class.getName());
 }

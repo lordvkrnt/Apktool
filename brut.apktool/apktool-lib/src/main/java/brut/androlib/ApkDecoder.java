@@ -63,7 +63,9 @@ public class ApkDecoder {
         if (mApkFile != null) {
             try {
                 mApkFile.close();
-            } catch (IOException ignored) {}
+            } catch (IOException ex) {
+                LOGGER.warning("Failed to close previous apk file: " + ex.getMessage());
+            }
         }
 
         mApkFile = new ExtFile(apkFile);
@@ -179,7 +181,9 @@ public class ApkDecoder {
         } finally {
             try {
                 mApkFile.close();
-            } catch (IOException ignored) {}
+            } catch (IOException ex) {
+                LOGGER.warning("Failed to close apk file: " + ex.getMessage());
+            }
         }
     }
 
@@ -407,7 +411,9 @@ public class ApkDecoder {
         int id = getResTable().getPackageId();
         try {
             id = getResTable().getPackage(renamed).getId();
-        } catch (UndefinedResObject ignored) {}
+        } catch (UndefinedResObject ex) {
+            LOGGER.fine("Could not resolve package id for '" + renamed + "', using default: " + ex.getMessage());
+        }
 
         if (Strings.isNullOrEmpty(original)) {
             return;

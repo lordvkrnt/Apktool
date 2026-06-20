@@ -71,7 +71,8 @@ public final class ResXmlPatcher {
 
                 saveDocument(file, doc);
 
-            } catch (SAXException | ParserConfigurationException | IOException | TransformerException ignored) {
+            } catch (SAXException | ParserConfigurationException | IOException | TransformerException ex) {
+                LOGGER.warning("Could not remove application debug tag: " + ex.getMessage());
             }
         }
     }
@@ -137,7 +138,8 @@ public final class ResXmlPatcher {
                 }
 
             }  catch (SAXException | ParserConfigurationException | IOException |
-                    XPathExpressionException | TransformerException ignored) {
+                    XPathExpressionException | TransformerException ex) {
+                LOGGER.warning("Could not fix public attributes in provider: " + ex.getMessage());
             }
         }
     }
@@ -190,7 +192,8 @@ public final class ResXmlPatcher {
                     return (String) result;
                 }
 
-            }  catch (SAXException | ParserConfigurationException | IOException | XPathExpressionException ignored) {
+            }  catch (SAXException | ParserConfigurationException | IOException | XPathExpressionException ex) {
+                LOGGER.warning("Could not pull value from strings.xml: " + ex.getMessage());
             }
         }
 
@@ -225,7 +228,8 @@ public final class ResXmlPatcher {
                     return (String) result;
                 }
 
-            }  catch (SAXException | ParserConfigurationException | IOException | XPathExpressionException ignored) {
+            }  catch (SAXException | ParserConfigurationException | IOException | XPathExpressionException ex) {
+                LOGGER.warning("Could not pull value from integers.xml: " + ex.getMessage());
             }
         }
 
@@ -255,7 +259,8 @@ public final class ResXmlPatcher {
                 }
                 saveDocument(file, doc);
 
-            } catch (SAXException | ParserConfigurationException | IOException | TransformerException ignored) {
+            } catch (SAXException | ParserConfigurationException | IOException | TransformerException ex) {
+                LOGGER.warning("Could not remove manifest versions: " + ex.getMessage());
             }
         }
     }
@@ -280,7 +285,8 @@ public final class ResXmlPatcher {
             nodeAttr.setNodeValue(packageOriginal);
             saveDocument(file, doc);
 
-        } catch (SAXException | ParserConfigurationException | IOException | TransformerException ignored) {
+        } catch (SAXException | ParserConfigurationException | IOException | TransformerException ex) {
+            LOGGER.warning("Could not rename manifest package: " + ex.getMessage());
         }
     }
 
