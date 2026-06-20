@@ -69,12 +69,11 @@ public class OS {
                 cpdir(file, destFile);
                 continue;
             }
-            try {
+            try (
                 InputStream in = new FileInputStream(file);
-                OutputStream out = new FileOutputStream(destFile);
+                OutputStream out = new FileOutputStream(destFile)
+            ) {
                 IOUtils.copy(in, out);
-                in.close();
-                out.close();
             } catch (IOException ex) {
                 throw new BrutException("Could not copy file: " + file, ex);
             }
