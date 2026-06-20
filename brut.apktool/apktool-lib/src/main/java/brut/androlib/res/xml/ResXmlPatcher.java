@@ -182,7 +182,7 @@ public final class ResXmlPatcher {
             try {
                 Document doc = loadDocument(file);
                 XPath xPath = XPathFactory.newInstance().newXPath();
-                XPathExpression expression = xPath.compile("/resources/string[@name=" + '"' + key + "\"]/text()");
+                XPathExpression expression = xPath.compile("/resources/string[@name=" + quoteXPathLiteral(key) + "]/text()");
 
                 Object result = expression.evaluate(doc, XPathConstants.STRING);
 
@@ -217,7 +217,7 @@ public final class ResXmlPatcher {
             try {
                 Document doc = loadDocument(file);
                 XPath xPath = XPathFactory.newInstance().newXPath();
-                XPathExpression expression = xPath.compile("/resources/integer[@name=" + '"' + key + "\"]/text()");
+                XPathExpression expression = xPath.compile("/resources/integer[@name=" + quoteXPathLiteral(key) + "]/text()");
 
                 Object result = expression.evaluate(doc, XPathConstants.STRING);
 
@@ -330,10 +330,36 @@ public final class ResXmlPatcher {
             throws IOException, SAXException, ParserConfigurationException, TransformerException {
 
         TransformerFactory transformerFactory = TransformerFactory.newInstance();
+        transformerFactory.setAttribute(ACCESS_EXTERNAL_DTD, "");
+        transformerFactory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalStylesheet", "");
         Transformer transformer = transformerFactory.newTransformer();
         DOMSource source = new DOMSource(doc);
         StreamResult result = new StreamResult(file);
         transformer.transform(source, result);
+    }
+
+    /**
+     * Safely quotes a string for use in an XPath expression literal,
+     * preventing XPath injection.
+     */
+    private static String quoteXPathLiteral(String value) {
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+        if (!value.contains("\"")) {
+            return '"' + value + '"';
+        }
+        // Value contains both quote types; use concat()
+        StringBuilder sb = new StringBuilder("concat(");
+        String[] parts = value.split("'", -1);
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                sb.append(", \"'\", ");
+            }
+            sb.append("'").append(parts[i]).append("'");
+        }
+        sb.append(")");
+        return sb.toString();
     }
 
     private static final String ACCESS_EXTERNAL_DTD = "http://javax.xml.XMLConstants/property/accessExternalDTD";
