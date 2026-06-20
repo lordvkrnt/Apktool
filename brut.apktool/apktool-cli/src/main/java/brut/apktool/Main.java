@@ -34,6 +34,8 @@ import java.util.logging.*;
  * @author Connor Tumbleson <connor.tumbleson@gmail.com>
  */
 public class Main {
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
+
     public static void main(String[] args) throws IOException, InterruptedException, BrutException {
 
         // headless
@@ -191,7 +193,9 @@ public class Main {
         } finally {
             try {
                 decoder.close();
-            } catch (IOException ignored) {}
+            } catch (IOException ex) {
+                LOGGER.warning("Failed to close decoder: " + ex.getMessage());
+            }
         }
     }
 

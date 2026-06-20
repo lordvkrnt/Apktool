@@ -122,6 +122,7 @@ public class OS {
             }
             return collector.get();
         } catch (IOException | InterruptedException e) {
+            LOGGER.warning("Could not execute command: " + Arrays.toString(cmd) + " - " + e.getMessage());
             return null;
         }
     }
@@ -162,7 +163,7 @@ public class OS {
                     }
                 }
             } catch (IOException ex) {
-                ex.printStackTrace();
+                LOGGER.warning("Error reading process stream: " + ex.getMessage());
             }
         }
 
@@ -186,7 +187,9 @@ public class OS {
                 while ((line = reader.readLine()) != null) {
                     buffer.append(line).append('\n');
                 }
-            } catch (IOException ignored) {}
+            } catch (IOException ex) {
+                LOGGER.warning("Error collecting process output: " + ex.getMessage());
+            }
         }
 
         public String get() {

@@ -20,6 +20,7 @@ import java.io.*;
 import java.net.URLDecoder;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.logging.Logger;
 
 public class FileDirectory extends AbstractDirectory {
     private File mDir;
@@ -113,7 +114,9 @@ public class FileDirectory extends AbstractDirectory {
                 // IMPOSSIBLE_EXCEPTION
                 try {
                     mDirs.put(file.getName(), new FileDirectory(file));
-                } catch (DirectoryException e) {}
+                } catch (DirectoryException e) {
+                    LOGGER.warning("Could not load subdirectory: " + file.getName() + " - " + e.getMessage());
+                }
             }
         }
     }
@@ -121,4 +124,6 @@ public class FileDirectory extends AbstractDirectory {
     private File getDir() {
         return mDir;
     }
+
+    private static final Logger LOGGER = Logger.getLogger(FileDirectory.class.getName());
 }
