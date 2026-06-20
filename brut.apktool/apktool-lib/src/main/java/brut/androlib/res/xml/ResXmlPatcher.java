@@ -162,62 +162,28 @@ public final class ResXmlPatcher {
         return saved;
     }
 
-    /**
-     * Finds key in strings.xml file and returns text value
-     *
-     * @param directory Root directory of apk
-     * @param key String reference (ie @string/foo)
-     * @return String|null
-     * @throws AndrolibException
-     */
     public static String pullValueFromStrings(File directory, String key) throws AndrolibException {
-        if (key == null || ! key.contains("@")) {
-            return null;
-        }
-
-        File file = new File(directory, "/res/values/strings.xml");
-        key = key.replace("@string/", "");
-
-        if (file.exists()) {
-            try {
-                Document doc = loadDocument(file);
-                XPath xPath = XPathFactory.newInstance().newXPath();
-                XPathExpression expression = xPath.compile("/resources/string[@name=" + '"' + key + "\"]/text()");
-
-                Object result = expression.evaluate(doc, XPathConstants.STRING);
-
-                if (result != null) {
-                    return (String) result;
-                }
-
-            }  catch (SAXException | ParserConfigurationException | IOException | XPathExpressionException ignored) {
-            }
-        }
-
-        return null;
+        return pullValueFromResXml(directory, key, "string", "strings.xml");
     }
 
-    /**
-     * Finds key in integers.xml file and returns text value
-     *
-     * @param directory Root directory of apk
-     * @param key Integer reference (ie @integer/foo)
-     * @return String|null
-     * @throws AndrolibException
-     */
     public static String pullValueFromIntegers(File directory, String key) throws AndrolibException {
+        return pullValueFromResXml(directory, key, "integer", "integers.xml");
+    }
+
+    private static String pullValueFromResXml(File directory, String key, String resType, String fileName)
+            throws AndrolibException {
         if (key == null || ! key.contains("@")) {
             return null;
         }
 
-        File file = new File(directory, "/res/values/integers.xml");
-        key = key.replace("@integer/", "");
+        File file = new File(directory, "/res/values/" + fileName);
+        key = key.replace("@" + resType + "/", "");
 
         if (file.exists()) {
             try {
                 Document doc = loadDocument(file);
                 XPath xPath = XPathFactory.newInstance().newXPath();
-                XPathExpression expression = xPath.compile("/resources/integer[@name=" + '"' + key + "\"]/text()");
+                XPathExpression expression = xPath.compile("/resources/" + resType + "[@name=" + '"' + key + "\"]/text()");
 
                 Object result = expression.evaluate(doc, XPathConstants.STRING);
 

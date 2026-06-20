@@ -184,31 +184,27 @@ public class ApkDecoder {
     }
 
     public void setDecodeSources(short mode) throws AndrolibException {
-        if (mode != DECODE_SOURCES_NONE && mode != DECODE_SOURCES_SMALI) {
-            throw new AndrolibException("Invalid decode sources mode: " + mode);
-        }
-        mDecodeSources = mode;
+        mDecodeSources = validateMode(mode, DECODE_SOURCES_NONE, DECODE_SOURCES_SMALI, "decode sources");
     }
 
     public void setDecodeResources(short mode) throws AndrolibException {
-        if (mode != DECODE_RESOURCES_NONE && mode != DECODE_RESOURCES_FULL) {
-            throw new AndrolibException("Invalid decode resources mode");
-        }
-        mDecodeResources = mode;
+        mDecodeResources = validateMode(mode, DECODE_RESOURCES_NONE, DECODE_RESOURCES_FULL, "decode resources");
     }
 
     public void setForceDecodeManifest(short mode) throws AndrolibException {
-        if (mode != FORCE_DECODE_MANIFEST_NONE && mode != FORCE_DECODE_MANIFEST_FULL) {
-            throw new AndrolibException("Invalid force decode manifest mode");
-        }
-        mForceDecodeManifest = mode;
+        mForceDecodeManifest = validateMode(mode, FORCE_DECODE_MANIFEST_NONE, FORCE_DECODE_MANIFEST_FULL, "force decode manifest");
     }
 
     public void setDecodeAssets(short mode) throws AndrolibException {
-        if (mode != DECODE_ASSETS_NONE && mode != DECODE_ASSETS_FULL) {
-            throw new AndrolibException("Invalid decode asset mode");
+        mDecodeAssets = validateMode(mode, DECODE_ASSETS_NONE, DECODE_ASSETS_FULL, "decode asset");
+    }
+
+    private static short validateMode(short mode, short validA, short validB, String description)
+            throws AndrolibException {
+        if (mode != validA && mode != validB) {
+            throw new AndrolibException("Invalid " + description + " mode: " + mode);
         }
-        mDecodeAssets = mode;
+        return mode;
     }
 
     public void setAnalysisMode(boolean mode, boolean pass) throws AndrolibException{
@@ -268,11 +264,7 @@ public class ApkDecoder {
     }
 
     public boolean hasSources() throws AndrolibException {
-        try {
-            return mApkFile.getDirectory().containsFile("classes.dex");
-        } catch (DirectoryException ex) {
-            throw new AndrolibException(ex);
-        }
+        return apkFileContains("classes.dex");
     }
 
     public boolean hasMultipleSources() throws AndrolibException {
@@ -293,16 +285,16 @@ public class ApkDecoder {
     }
 
     public boolean hasManifest() throws AndrolibException {
-        try {
-            return mApkFile.getDirectory().containsFile("AndroidManifest.xml");
-        } catch (DirectoryException ex) {
-            throw new AndrolibException(ex);
-        }
+        return apkFileContains("AndroidManifest.xml");
     }
 
     public boolean hasResources() throws AndrolibException {
+        return apkFileContains("resources.arsc");
+    }
+
+    private boolean apkFileContains(String filename) throws AndrolibException {
         try {
-            return mApkFile.getDirectory().containsFile("resources.arsc");
+            return mApkFile.getDirectory().containsFile(filename);
         } catch (DirectoryException ex) {
             throw new AndrolibException(ex);
         }
@@ -377,26 +369,19 @@ public class ApkDecoder {
     private void putSdkInfo(MetaInfo meta) throws AndrolibException {
         Map<String, String> info = getResTable().getSdkInfo();
         if (info.size() > 0) {
-            String refValue;
-            if (info.get("minSdkVersion") != null) {
-                refValue = ResXmlPatcher.pullValueFromIntegers(mOutDir, info.get("minSdkVersion"));
-                if (refValue != null) {
-                    info.put("minSdkVersion", refValue);
-                }
-            }
-            if (info.get("targetSdkVersion") != null) {
-                refValue = ResXmlPatcher.pullValueFromIntegers(mOutDir, info.get("targetSdkVersion"));
-                if (refValue != null) {
-                    info.put("targetSdkVersion", refValue);
-                }
-            }
-            if (info.get("maxSdkVersion") != null) {
-                refValue = ResXmlPatcher.pullValueFromIntegers(mOutDir, info.get("maxSdkVersion"));
-                if (refValue != null) {
-                    info.put("maxSdkVersion", refValue);
-                }
-            }
+            resolveSdkInfoReference(info, "minSdkVersion");
+            resolveSdkInfoReference(info, "targetSdkVersion");
+            resolveSdkInfoReference(info, "maxSdkVersion");
             meta.sdkInfo = info;
+        }
+    }
+
+    private void resolveSdkInfoReference(Map<String, String> info, String key) throws AndrolibException {
+        if (info.get(key) != null) {
+            String refValue = ResXmlPatcher.pullValueFromIntegers(mOutDir, info.get(key));
+            if (refValue != null) {
+                info.put(key, refValue);
+            }
         }
     }
 

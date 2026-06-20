@@ -75,12 +75,7 @@ public class Androlib {
 
     public void decodeSourcesRaw(ExtFile apkFile, File outDir, String filename)
             throws AndrolibException {
-        try {
-            LOGGER.info("Copying raw " + filename + " file...");
-            apkFile.getDirectory().copyToDir(outDir, filename);
-        } catch (DirectoryException ex) {
-            throw new AndrolibException(ex);
-        }
+        copyFromApk(apkFile, outDir, "Copying raw " + filename + " file...", filename);
     }
 
     public void decodeSourcesSmali(File apkFile, File outDir, String filename, boolean bakdeb, int api)
@@ -103,12 +98,7 @@ public class Androlib {
 
     public void decodeManifestRaw(ExtFile apkFile, File outDir)
             throws AndrolibException {
-        try {
-            LOGGER.info("Copying raw manifest...");
-            apkFile.getDirectory().copyToDir(outDir, APK_MANIFEST_FILENAMES);
-        } catch (DirectoryException ex) {
-            throw new AndrolibException(ex);
-        }
+        copyFromApk(apkFile, outDir, "Copying raw manifest...", APK_MANIFEST_FILENAMES);
     }
 
     public void decodeManifestFull(ExtFile apkFile, File outDir, ResTable resTable)
@@ -118,12 +108,7 @@ public class Androlib {
 
     public void decodeResourcesRaw(ExtFile apkFile, File outDir)
             throws AndrolibException {
-        try {
-            LOGGER.info("Copying raw resources...");
-            apkFile.getDirectory().copyToDir(outDir, APK_RESOURCES_FILENAMES);
-        } catch (DirectoryException ex) {
-            throw new AndrolibException(ex);
-        }
+        copyFromApk(apkFile, outDir, "Copying raw resources...", APK_RESOURCES_FILENAMES);
     }
 
     public void decodeResourcesFull(ExtFile apkFile, File outDir, ResTable resTable)
@@ -780,6 +765,16 @@ public class Androlib {
 
     public void close() throws IOException {
         mAndRes.close();
+    }
+
+    private void copyFromApk(ExtFile apkFile, File outDir, String logMessage, String... filenames)
+            throws AndrolibException {
+        try {
+            LOGGER.info(logMessage);
+            apkFile.getDirectory().copyToDir(outDir, filenames);
+        } catch (DirectoryException ex) {
+            throw new AndrolibException(ex);
+        }
     }
 
     private final static Logger LOGGER = Logger.getLogger(Androlib.class.getName());
